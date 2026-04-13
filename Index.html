@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشروع جامعة عبروق المدني - باتنة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD_eC8ameueWtwFEit9NpHZ-OnhR-jwpJA",
+            authDomain: "abroukuniversity.firebaseapp.com",
+            projectId: "abroukuniversity",
+            storageBucket: "abroukuniversity.firebasestorage.app",
+            messagingSenderId: "192233402986",
+            appId: "1:192233402986:web:9b5e82980ef588f6f81013"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.firebaseTools = { auth, db, signInWithEmailAndPassword, createUserWithEmailAndPassword, addDoc, collection, getDocs, query, orderBy };
+    </script>
+
+    <style>
+        /* ====== الأساسيات ====== */
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Cairo', sans-serif; }
+        body { background: #f4f6f8; direction: rtl; transition: 0.3s; overflow-x: hidden; text-align: right; }
+        body.dark-mode { background: #121212; color: white; }
+
+        /* ====== الحركات ====== */
+        .fade-section { opacity:0; transform:translateY(30px); transition: 0.8s all ease-out; }
+        .fade-section.appear { opacity:1; transform:translateY(0); }
+
+        /* ====== الهيدر ====== */
+        header { background: #0056b3; color: white; text-align: center; padding: 60px 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .header-buttons { display: flex; justify-content: center; gap: 20px; margin-bottom: 20px; direction: ltr; }
+        .btn-tool { font-size:1.1em; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); cursor:pointer; padding: 10px 20px; border-radius: 8px; color: #fff; width: 85px; font-weight: bold; }
+
+        /* ====== الحاويات ====== */
+        .container { width:90%; max-width:1100px; margin:40px auto; }
+        section { margin-bottom:40px; background:white; padding:30px; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.05); }
+        body.dark-mode section { background: #1e1e1e; }
+        section h2 { color:#0056b3; margin-bottom:20px; border-right: 5px solid #0056b3; padding-right: 15px; }
+
+        .card-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px; }
+        .card-item { background:#e6f0ff; padding:25px; border-radius:15px; text-align:center; }
+        body.dark-mode .card-item { background:#252525; }
+
+        /* ====== لوحة الدخول ====== */
+        #loginOverlay { position:fixed; top:0; left:100%; width:100%; height:100%; background: inherit; transition: 0.5s; display:flex; justify-content:center; align-items:center; z-index:2000; }
+        #loginOverlay.active { left:0; }
+        .login-box { text-align:center; width:90%; max-width:400px; }
+        input { width:100%; padding:12px; margin:10px 0; border-radius:10px; border:1px solid #ddd; outline:none; }
+        .main-btn { background:#0056b3; color:white; border:none; padding:15px 40px; border-radius:12px; cursor:pointer; font-weight:bold; font-size:1.1em; }
+
+        /* ====== لوحة التحكم ====== */
+        #dashPage { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#f4f6f8; z-index:3000; padding:20px; overflow-y:auto; }
+        body.dark-mode #dashPage { background: #121212; }
+        .lesson-card { background:white; padding:15px; border-radius:12px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+        body.dark-mode .lesson-card { background: #222; }
+    </style>
+</head>
+<body>
+
+<header class="fade-section">
+    <div class="header-buttons">
+        <button class="btn-tool" id="langBtn">EN</button>
+        <button class="btn-tool" id="darkBtn">☀</button>
+    </div>
+    <h1 id="txt-title">مشروع طلاب جامعة عبروق المدني - باتنة</h1>
+    <p id="txt-subtitle">تقديم مشروع جماعي متعدد الطلاب</p>
+</header>
+
+<div class="container">
+    <section class="fade-section">
+        <h2 id="txt-about-title">حول المشروع</h2>
+        <p id="txt-about-p">منصة تواصل ذكية بين الطلاب والأساتذة بجامعة عبروق المدني.</p>
+    </section>
+
+    <section class="fade-section">
+        <h2 id="txt-team-title">فريق العمل</h2>
+        <div class="card-grid">
+            <div class="card-item"><h3 id="dev1">العايب عبد المعز</h3><p id="role1">مطور المشروع</p></div>
+            <div class="card-item"><h3 id="dev2">بن النوي محمد</h3><p id="role2">مطور المشروع</p></div>
+        </div>
+    </section>
+
+    <section class="fade-section">
+        <h2 id="txt-feat-title">مميزات المشروع</h2>
+        <div class="card-grid">
+            <div class="card-item"><h3 id="f1-t">سهولة الرفع</h3><p id="f1-p">نظام متطور لمشاركة الملفات.</p></div>
+            <div class="card-item"><h3 id="f2-t">أمان عالي</h3><p id="f2-p">حماية البيانات عبر Firebase.</p></div>
+            <div class="card-item"><h3 id="f3-t">سرعة الوصول</h3><p id="f3-p">لوحة تحكم فورية للطلبة.</p></div>
+        </div>
+    </section>
+
+    <div style="text-align:center;" class="fade-section">
+        <button class="main-btn" id="openLogin">تسجيل الدخول</button>
+    </div>
+</div>
+
+<div id="loginOverlay">
+    <div class="login-box">
+        <h2 id="txt-login-h">مرحباً بك مجدداً</h2>
+        <div style="display:flex; gap:10px; margin:20px 0;">
+            <button id="btnT" style="flex:1; padding:10px; border-radius:10px; border:1px solid #0056b3; background:#0056b3; color:white; cursor:pointer;">أستاذ</button>
+            <button id="btnS" style="flex:1; padding:10px; border-radius:10px; border:1px solid #ddd; background:none; cursor:pointer;">طالب</button>
+        </div>
+        <input type="email" id="email" placeholder="البريد الإلكتروني">
+        <input type="password" id="pass" placeholder="كلمة السر">
+        <input type="text" id="code" placeholder="رمز المؤسسة">
+        <button class="main-btn" id="loginNow" style="width:100%;">دخول</button>
+        <button onclick="location.reload()" style="background:none; border:none; color:#666; margin-top:15px; cursor:pointer;">رجوع</button>
+    </div>
+</div>
+
+<div id="dashPage">
+    <div style="display:flex; justify-content:space-between; align-items:center; background:#0056b3; color:white; padding:15px; border-radius:15px;">
+        <span id="userDisp">لوحة التحكم</span>
+        <button onclick="location.reload()" style="background:#ff4d4d; border:none; color:white; padding:8px 15px; border-radius:8px; cursor:pointer;">خروج</button>
+    </div>
+    <div id="teacherArea" style="display:none; background:white; padding:20px; border-radius:15px; margin-top:20px;">
+        <h3 id="txt-upload">نشر درس جديد</h3>
+        <input type="text" id="lName" placeholder="عنوان الدرس">
+        <input type="text" id="lLink" placeholder="رابط الملف (Drive/Mediafire)">
+        <button class="main-btn" id="publishBtn" style="width:100%; margin-top:10px;">نشر الآن</button>
+    </div>
+    <div id="lessonsBox" style="margin-top:20px;"></div>
+</div>
+
+<script>
+    const observer = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('appear') }));
+    document.querySelectorAll('.fade-section').forEach(s => observer.observe(s));
+
+    let currentLang = 'ar';
+    let role = 'teacher';
+
+    const langData = {
+        ar: { title: "مشروع طلاب جامعة عبروق المدني - باتنة", sub: "تقديم مشروع جماعي متعدد الطلاب", about: "حول المشروع", aboutP: "منصة تواصل ذكية بين الطلاب والأساتذة بجامعة عبروق المدني.", team: "فريق العمل", dev: "مطور المشروع", feat: "مميزات المشروع", f1t: "سهولة الرفع", f1p: "نظام متطور لمشاركة الملفات.", f2t: "أمان عالي", f2p: "حماية البيانات عبر Firebase.", f3t: "سرعة الوصول", f3p: "لوحة تحكم فورية للطلبة.", login: "تسجيل الدخول", loginH: "مرحباً بك مجدداً", teacher: "أستاذ", student: "طالب", email: "البريد الإلكتروني", pass: "كلمة السر", code: "رمز المؤسسة", enter: "دخول", upload: "نشر درس جديد", view: "فتح", noL: "لا توجد دروس حالياً" },
+        en: { title: "Bourokh University Students Project", sub: "A Multi-Student Collaborative Presentation", about: "About Project", aboutP: "A smart platform for students and teachers at Bourokh University.", team: "Work Team", dev: "Project Developer", feat: "Features", f1t: "Easy Upload", f1p: "Advanced file sharing system.", f2t: "High Security", f2p: "Data protected by Firebase.", f3t: "Fast Access", f3p: "Instant dashboard for students.", login: "Login Now", loginH: "Welcome Back", teacher: "Teacher", student: "Student", email: "Email Address", pass: "Password", code: "Institution Code", enter: "Enter", upload: "Post New Lesson", view: "Open", noL: "No lessons available" }
+    };
+
+    document.getElementById('langBtn').onclick = () => {
+        currentLang = currentLang === 'ar' ? 'en' : 'ar';
+        const d = langData[currentLang];
+        document.body.style.direction = currentLang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langBtn').innerText = currentLang === 'ar' ? 'EN' : 'AR';
+        
+        document.getElementById('txt-title').innerText = d.title;
+        document.getElementById('txt-subtitle').innerText = d.sub;
+        document.getElementById('txt-about-title').innerText = d.about;
+        document.getElementById('txt-about-p').innerText = d.aboutP;
+        document.getElementById('txt-team-title').innerText = d.team;
+        document.getElementById('role1').innerText = d.dev; document.getElementById('role2').innerText = d.dev;
+        document.getElementById('txt-feat-title').innerText = d.feat;
+        document.getElementById('f1-t').innerText = d.f1t; document.getElementById('f1-p').innerText = d.f1p;
+        document.getElementById('f2-t').innerText = d.f2t; document.getElementById('f2-p').innerText = d.f2p;
+        document.getElementById('f3-t').innerText = d.f3t; document.getElementById('f3-p').innerText = d.f3p;
+        document.getElementById('openLogin').innerText = d.login;
+        document.getElementById('txt-login-h').innerText = d.loginH;
+        document.getElementById('btnT').innerText = d.teacher; document.getElementById('btnS').innerText = d.student;
+        document.getElementById('email').placeholder = d.email;
+        document.getElementById('pass').placeholder = d.pass;
+        document.getElementById('code').placeholder = d.code;
+        document.getElementById('loginNow').innerText = d.enter;
+        document.getElementById('txt-upload').innerText = d.upload;
+        if(document.getElementById('dashPage').style.display === 'block') loadLessons();
+    };
+
+    document.getElementById('openLogin').onclick = () => document.getElementById('loginOverlay').classList.add('active');
+    document.getElementById('btnT').onclick = () => { role='teacher'; document.getElementById('btnT').style.background='#0056b3'; document.getElementById('btnT').style.color='white'; document.getElementById('btnS').style.background='none'; document.getElementById('btnS').style.color='#333'; };
+    document.getElementById('btnS').onclick = () => { role='student'; document.getElementById('btnS').style.background='#0056b3'; document.getElementById('btnS').style.color='white'; document.getElementById('btnT').style.background='none'; document.getElementById('btnT').style.color='#333'; };
+
+    // --- تسجيل الدخول المطور ---
+    document.getElementById('loginNow').onclick = async () => {
+        const email = document.getElementById('email').value;
+        const pass = document.getElementById('pass').value;
+        const code = document.getElementById('code').value;
+        const f = window.firebaseTools;
+
+        if(!email || !pass) return alert("أدخل البيانات!");
+        if((role==='teacher' && code!=='teacher.2026') || (role==='student' && code!=='student.2026')) return alert("الرمز غير صحيح!");
+
+        try {
+            // نحاول تسجيل الدخول أولاً
+            await f.signInWithEmailAndPassword(f.auth, email, pass);
+            startDash(email);
+        } catch (err) {
+            // إذا كان المستخدم غير موجود، نقوم بإنشائه فوراً
+            if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
+                try {
+                    await f.createUserWithEmailAndPassword(f.auth, email, pass);
+                    startDash(email);
+                } catch (e) { alert("هذا الحساب مسجل بكلمة سر مختلفة!"); }
+            } else { alert("خطأ في البيانات!"); }
+        }
+    };
+
+    function startDash(email) {
+        document.getElementById('dashPage').style.display = 'block';
+        document.getElementById('userDisp').innerText = email;
+        if(role === 'teacher') document.getElementById('teacherArea').style.display = 'block';
+        loadLessons();
+    }
+
+    document.getElementById('publishBtn').onclick = async () => {
+        const name = document.getElementById('lName').value;
+        const link = document.getElementById('lLink').value;
+        const f = window.firebaseTools;
+        if(!name || !link) return;
+        await f.addDoc(f.collection(f.db, "lessons"), { name, link, date: Date.now() });
+        document.getElementById('lName').value = ''; document.getElementById('lLink').value = '';
+        loadLessons();
+    };
+
+    async function loadLessons() {
+        const f = window.firebaseTools;
+        const box = document.getElementById('lessonsBox');
+        box.innerHTML = "";
+        const q = f.query(f.collection(f.db, "lessons"), f.orderBy("date", "desc"));
+        const snap = await f.getDocs(q);
+        if(snap.empty) { box.innerHTML = `<p style="text-align:center; padding:20px;">${langData[currentLang].noL}</p>`; return; }
+        snap.forEach(doc => {
+            const item = doc.data();
+            const div = document.createElement('div');
+            div.className = 'lesson-card';
+            div.innerHTML = `<span>${item.name}</span> <button class="main-btn" style="padding:5px 15px; font-size:0.9em;" onclick="window.open('${item.link}')">${langData[currentLang].view}</button>`;
+            box.appendChild(div);
+        });
+    }
+
+    document.getElementById('darkBtn').onclick = () => {
+        document.body.classList.toggle('dark-mode');
+        document.getElementById('darkBtn').innerText = document.body.classList.contains('dark-mode') ? '☾' : '☀';
+    };
+</script>
+
+</body>
+</html>
